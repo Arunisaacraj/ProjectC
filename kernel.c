@@ -64,12 +64,23 @@ void readSector(char* buffer, int sector)
         int relativeSector;
         int head;
         int track;
+        int remainder;
         int cx;
         int dx;
 
-        relativeSector = sector % 18 + 1;
-        head = (sector / 18) % 2;
-        track = sector / 36;
+        track = 0;
+        remainder = sector;
+        while (remainder >= 36) {
+                remainder -= 36;
+                track++;
+        }
+        if (remainder >= 18) {
+                remainder -= 18;
+                head = 1;
+        } else {
+                head = 0;
+        }
+        relativeSector = remainder + 1;
         cx = (track << 8) | relativeSector;
         dx = (head << 8) | 0x0080;
         interrupt(0x13, 0x0201, (int)buffer, cx, dx);
